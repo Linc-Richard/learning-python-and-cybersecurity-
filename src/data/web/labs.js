@@ -1,0 +1,448 @@
+// Web Development Academy — hands-on labs.
+//
+// Every lab shows bundled synthetic exhibits (HTML, CSS, request/response
+// lines, Flask/FastAPI code, SQL) right in the lab and asks evidence-based
+// questions in the standard exercise format. Nothing runs on the network;
+// Flask/FastAPI examples stay in the bundled workspace for reading and
+// practice, exactly like the other academies.
+
+export const WEB_LABS = [
+  {
+    id: 'wb-lab-page-structure',
+    title: 'Page Structure Spy',
+    minutes: 12,
+    difficulty: 'easy',
+    summary: 'Read a small HTML document and answer structural questions from the markup.',
+    objectives: [
+      'Recognize tags, attributes and form actions',
+      'Count elements from raw HTML',
+      'Trace where a form sends its data',
+    ],
+    scenario:
+      'Here is the full HTML of a tiny signup page. Read the markup like a browser would and answer the questions strictly from the code shown.',
+    exhibits: [
+      {
+        title: 'signup.html (bundled practice markup)',
+        code: '<!DOCTYPE html>\n<html>\n  <head>\n    <title>Lab page</title>\n  </head>\n  <body>\n    <h1>Welcome</h1>\n    <nav>\n      <a href="/">Home</a>\n      <a href="/about">About</a>\n    </nav>\n    <main>\n      <p>Plain text paragraph.</p>\n      <form action="/signup" method="post">\n        <input name="email" type="email">\n        <button type="submit">Sign up</button>\n      </form>\n    </main>\n  </body>\n</html>',
+      },
+    ],
+    questions: [
+      {
+        id: 'wb-lab-page-structure-q1',
+        type: 'multiple_choice',
+        difficulty: 'easy',
+        question: 'How many anchor links (<a> tags) are in the page?',
+        options: [
+          { id: 'a', text: '1' },
+          { id: 'b', text: '2' },
+          { id: 'c', text: '3' },
+          { id: 'd', text: '4' },
+        ],
+        answer: 'b',
+        hint: 'Look inside the <nav> element.',
+        explanation: 'The nav contains two anchors, one to / and one to /about.',
+        xp: 20,
+      },
+      {
+        id: 'wb-lab-page-structure-q2',
+        type: 'multiple_choice',
+        difficulty: 'easy',
+        question: 'The form sends its data to which path?',
+        options: [
+          { id: 'a', text: '/about' },
+          { id: 'b', text: '/signup' },
+          { id: 'c', text: '/' },
+          { id: 'd', text: '/main' },
+        ],
+        answer: 'b',
+        hint: 'The action attribute names the destination.',
+        explanation: 'form action="/signup" means the browser posts the fields to /signup.',
+        xp: 20,
+      },
+      {
+        id: 'wb-lab-page-structure-q3',
+        type: 'multiple_choice',
+        difficulty: 'medium',
+        question: 'Which attribute identifies the email field when the server reads the data?',
+        options: [
+          { id: 'a', text: 'type' },
+          { id: 'b', text: 'class' },
+          { id: 'c', text: 'name' },
+          { id: 'd', text: 'id' },
+        ],
+        answer: 'c',
+        hint: 'Form fields are read by their name key.',
+        explanation: 'name="email" is the key the server uses (request.form["email"] in Flask).',
+        xp: 20,
+      },
+    ],
+    xp: 60,
+    safety: 'Read-only HTML review on bundled practice markup.',
+  },
+  {
+    id: 'wb-lab-http-review',
+    title: 'HTTP Conversation Reader',
+    minutes: 12,
+    difficulty: 'easy',
+    summary: 'Read one request/response pair and answer protocol questions.',
+    objectives: [
+      'Identify the method and target of a request',
+      'Read response status and headers',
+      'Interpret a JSON body',
+    ],
+    scenario:
+      'Below is a single HTTP exchange between a browser (or API client) and a local Flask server. Answer from the lines shown.',
+    exhibits: [
+      {
+        title: 'request / response (synthetic)',
+        code: 'GET /items HTTP/1.1\nHost: localhost:5000\nAccept: application/json\n\nHTTP/1.1 200 OK\nContent-Type: application/json\nCache-Control: no-store\n\n[{"id":1,"name":"pen"},{"id":2,"name":"cup"}]',
+      },
+    ],
+    questions: [
+      {
+        id: 'wb-lab-http-review-q1',
+        type: 'multiple_choice',
+        difficulty: 'easy',
+        question: 'Which HTTP method was used?',
+        options: [
+          { id: 'a', text: 'POST' },
+          { id: 'b', text: 'PUT' },
+          { id: 'c', text: 'GET' },
+          { id: 'd', text: 'DELETE' },
+        ],
+        answer: 'c',
+        hint: 'The first word of the request line is the method.',
+        explanation: 'The request line starts with GET, asking to retrieve data without any body.',
+        xp: 20,
+      },
+      {
+        id: 'wb-lab-http-review-q2',
+        type: 'multiple_choice',
+        difficulty: 'medium',
+        question: 'Which header tells the client the body is JSON?',
+        options: [
+          { id: 'a', text: 'Host' },
+          { id: 'b', text: 'Content-Type' },
+          { id: 'c', text: 'Cache-Control' },
+          { id: 'd', text: 'Accept' },
+        ],
+        answer: 'b',
+        hint: 'It describes the format of the response body.',
+        explanation: 'Content-Type: application/json is how the server announces the body format.',
+        xp: 20,
+      },
+      {
+        id: 'wb-lab-http-review-q3',
+        type: 'multiple_choice',
+        difficulty: 'medium',
+        question: 'The response body is a JSON array with how many objects?',
+        options: [
+          { id: 'a', text: '1' },
+          { id: 'b', text: '2' },
+          { id: 'c', text: '3' },
+          { id: 'd', text: '0' },
+        ],
+        answer: 'b',
+        hint: 'Count the objects inside the square brackets.',
+        explanation: 'Two objects: one with id 1 (pen) and one with id 2 (cup).',
+        xp: 20,
+      },
+    ],
+    xp: 60,
+    safety: 'Synthetic exchange only — there is no real server behind this text.',
+  },
+  {
+    id: 'wb-lab-flask-route-review',
+    title: 'Flask Route Inspector',
+    minutes: 15,
+    difficulty: 'medium',
+    summary: 'Read a small Flask endpoint and predict its behavior.',
+    objectives: [
+      'Map routes to methods and URLs',
+      'Trace request data into the response',
+      'Predict status codes',
+    ],
+    scenario:
+      'A tiny Flask app is shown below. Read it like a reviewer and answer what happens for each request.',
+    exhibits: [
+      {
+        title: 'app.py (bundled practice code)',
+        code: 'from flask import Flask, jsonify, request\n\napp = Flask(__name__)\n\n@app.route("/api/greet", methods=["POST"])\ndef greet():\n    data = request.get_json()\n    name = data.get("name", "world")\n    return jsonify({"message": "Hello, " + name}), 200',
+      },
+    ],
+    questions: [
+      {
+        id: 'wb-lab-flask-route-review-q1',
+        type: 'multiple_choice',
+        difficulty: 'easy',
+        question: 'Which HTTP methods are accepted at /api/greet?',
+        options: [
+          { id: 'a', text: 'GET only' },
+          { id: 'b', text: 'POST only' },
+          { id: 'c', text: 'GET and POST' },
+          { id: 'd', text: 'Any method' },
+        ],
+        answer: 'b',
+        hint: 'The methods list on the route decorator is the answer.',
+        explanation: 'methods=["POST"] restricts the route to POST requests.',
+        xp: 20,
+      },
+      {
+        id: 'wb-lab-flask-route-review-q2',
+        type: 'multiple_choice',
+        difficulty: 'medium',
+        question: 'A client posts JSON without a "name" key. What name is used?',
+        options: [
+          { id: 'a', text: 'The client raises an error' },
+          { id: 'b', text: 'None' },
+          { id: 'c', text: 'world' },
+          { id: 'd', text: 'Anonymous' },
+        ],
+        answer: 'c',
+        hint: 'dict.get takes a default value.',
+        explanation: 'data.get("name", "world") returns the default "world" when the key is missing.',
+        xp: 20,
+      },
+      {
+        id: 'wb-lab-flask-route-review-q3',
+        type: 'multiple_choice',
+        difficulty: 'medium',
+        question: 'When the handler runs normally, which status code is returned?',
+        options: [
+          { id: 'a', text: '200' },
+          { id: 'b', text: '201' },
+          { id: 'c', text: '400' },
+          { id: 'd', text: '500' },
+        ],
+        answer: 'a',
+        hint: 'The second value returned from the view decides the status.',
+        explanation: 'The view returns (jsonify(...), 200) — a 200 OK for every successful call.',
+        xp: 20,
+      },
+    ],
+    xp: 60,
+    safety: 'Run this app only on localhost in the bundled workspace.',
+  },
+  {
+    id: 'wb-lab-html-css-layout',
+    title: 'CSS Layout Detective',
+    minutes: 12,
+    difficulty: 'easy',
+    summary: 'Predict how a small CSS block lays out a card.',
+    objectives: [
+      'Recognize display and flex properties',
+      'Explain space-between on the main axis',
+      'Read a media query breakpoint',
+    ],
+    scenario:
+      'A card style is below. Work out how the browser lays out the card contents in each situation.',
+    exhibits: [
+      {
+        title: 'style.css (bundled practice snippet)',
+        code: '.card {\n  display: flex;\n  justify-content: space-between;\n  padding: 16px;\n  border: 1px solid #ccc;\n}\n@media (max-width: 600px) {\n  .card {\n    flex-direction: column;\n  }\n}',
+      },
+    ],
+    questions: [
+      {
+        id: 'wb-lab-html-css-layout-q1',
+        type: 'multiple_choice',
+        difficulty: 'easy',
+        question: 'Which layout engine does .card use?',
+        options: [
+          { id: 'a', text: 'Block' },
+          { id: 'b', text: 'Flexbox' },
+          { id: 'c', text: 'Grid' },
+          { id: 'd', text: 'None' },
+        ],
+        answer: 'b',
+        hint: 'display: flex is the giveaway.',
+        explanation: 'display: flex turns the card into a flex container, laying children along a main axis.',
+        xp: 20,
+      },
+      {
+        id: 'wb-lab-html-css-layout-q2',
+        type: 'multiple_choice',
+        difficulty: 'medium',
+        question: 'In a wide screen, space-between pushes children...',
+        options: [
+          { id: 'a', text: 'Vertically stacked with equal gaps' },
+          { id: 'b', text: 'To opposite ends of the horizontal axis' },
+          { id: 'c', text: 'Into a single centered column' },
+          { id: 'd', text: 'Outside the card border' },
+        ],
+        answer: 'b',
+        hint: 'The main axis of a row flex container is horizontal.',
+        explanation: 'space-between distributes the free space: first and last children at the ends, equal gaps between.',
+        xp: 20,
+      },
+      {
+        id: 'wb-lab-html-css-layout-q3',
+        type: 'multiple_choice',
+        difficulty: 'medium',
+        question: 'Below 600px the card children...',
+        options: [
+          { id: 'a', text: 'Disappear' },
+          { id: 'b', text: 'Stack in a column' },
+          { id: 'c', text: 'Stay in a row but smaller' },
+          { id: 'd', text: 'Get a border' },
+        ],
+        answer: 'b',
+        hint: 'flex-direction changes inside the media query.',
+        explanation: 'flex-direction: column switches the main axis to vertical, stacking the children.',
+        xp: 20,
+      },
+    ],
+    xp: 60,
+    safety: 'Layout review only — the snippet changes nothing on any real site.',
+  },
+  {
+    id: 'wb-lab-sql-tracer',
+    title: 'SQL Query Tracer',
+    minutes: 15,
+    difficulty: 'medium',
+    summary: 'Read SQLite query code, spot the flaw and choose the safe fix.',
+    objectives: [
+      'Detect string-built SQL',
+      'Explain why parameters are the fix',
+      'Read fetchall output',
+    ],
+    scenario:
+      'A SQLite data layer snippet is below. Review it like a code reviewer and answer what is wrong and how to fix it.',
+    exhibits: [
+      {
+        title: 'data.py (synthetic, deliberately unsafe)',
+        code: 'cur = conn.cursor()\nuser_input = request.args.get("id")\nsql = "SELECT * FROM products WHERE id = " + user_input\ncur.execute(sql)\nrows = cur.fetchall()',
+      },
+    ],
+    questions: [
+      {
+        id: 'wb-lab-sql-tracer-q1',
+        type: 'multiple_choice',
+        difficulty: 'easy',
+        question: 'What is the primary flaw in this code?',
+        options: [
+          { id: 'a', text: 'fetchall returns too many rows' },
+          { id: 'b', text: 'User input is concatenated into the SQL text (SQL injection)' },
+          { id: 'c', text: 'The table name is wrong' },
+          { id: 'd', text: 'The connection is never committed' },
+        ],
+        answer: 'b',
+        hint: 'The + operator pastes user input straight into the query string.',
+        explanation: 'Concatenating input into the SQL string lets a crafted value change the query itself — the classic injection hole.',
+        xp: 20,
+      },
+      {
+        id: 'wb-lab-sql-tracer-q2',
+        type: 'multiple_choice',
+        difficulty: 'medium',
+        question: 'Which rewrite removes the risk?',
+        options: [
+          { id: 'a', text: 'cur.execute("SELECT * FROM products WHERE id = ?", (user_input,))' },
+          { id: 'b', text: 'cur.execute(sql.upper())' },
+          { id: 'c', text: 'cur.execute(sql.replace(" ", ""))' },
+          { id: 'd', text: 'sql = "SELECT * FROM products WHERE id = 1" always' },
+        ],
+        answer: 'a',
+        hint: 'Values must travel as parameters, not as text.',
+        explanation: 'The ? placeholder plus a separate tuple keeps user input as data, so it can never alter the SQL text.',
+        xp: 25,
+      },
+      {
+        id: 'wb-lab-sql-tracer-q3',
+        type: 'multiple_choice',
+        difficulty: 'medium',
+        question: 'What does cur.fetchall() return?',
+        options: [
+          { id: 'a', text: 'A single string' },
+          { id: 'b', text: 'A list of rows (tuples by default)' },
+          { id: 'c', text: 'A dict of column names' },
+          { id: 'd', text: 'The number of affected rows' },
+        ],
+        answer: 'b',
+        hint: 'fetchall means "all rows".',
+        explanation: 'fetchall returns a list of rows; each row is a tuple unless a row factory changes that.',
+        xp: 20,
+      },
+    ],
+    xp: 65,
+    safety: 'Write and run this only in the workspace with your own local database.',
+  },
+  {
+    id: 'wb-lab-rest-api-review',
+    title: 'REST API Reader',
+    minutes: 15,
+    difficulty: 'medium',
+    summary: 'Read a FastAPI endpoint and a client call, then answer status/type questions.',
+    objectives: [
+      'Map path parameters to typed inputs',
+      'Predict 200 and 404 behavior',
+      'Understand JSON error bodies',
+    ],
+    scenario:
+      'A small FastAPI endpoint is shown with a matching client call. Read both and answer from the code.',
+    exhibits: [
+      {
+        title: 'api.py + client.py (bundled practice code)',
+        code: '# api.py\n@app.get("/api/tasks/{task_id}")\ndef get_task(task_id: int):\n    task = DB.find(task_id)\n    if task is None:\n        return {"error": "not found"}, 404\n    return task, 200\n\n# client.py\nr = requests.get("http://localhost:8000/api/tasks/7")\nprint(r.status_code)',
+      },
+    ],
+    questions: [
+      {
+        id: 'wb-lab-rest-api-review-q1',
+        type: 'multiple_choice',
+        difficulty: 'medium',
+        question: 'In FastAPI, the {task_id} path value arrives as which type?',
+        options: [
+          { id: 'a', text: 'Always a string' },
+          { id: 'b', text: 'An int, validated by the annotation' },
+          { id: 'c', text: 'A float' },
+          { id: 'd', text: 'A JSON object' },
+        ],
+        answer: 'b',
+        hint: 'The annotation controls conversion and validation.',
+        explanation: 'task_id: int makes FastAPI convert the path value to an int and reject invalid ones with 422.',
+        xp: 20,
+      },
+      {
+        id: 'wb-lab-rest-api-review-q2',
+        type: 'multiple_choice',
+        difficulty: 'easy',
+        question: 'When DB.find finds no task, the endpoint returns...',
+        options: [
+          { id: 'a', text: '200 with an empty list' },
+          { id: 'b', text: '404 with a JSON error body' },
+          { id: 'c', text: '500 with a stack trace' },
+          { id: 'd', text: '400 with a validation message' },
+        ],
+        answer: 'b',
+        hint: 'The None branch returns a tuple.',
+        explanation: 'The None branch returns ({"error": "not found"}, 404) — a JSON error body with 404 Not Found.',
+        xp: 20,
+      },
+      {
+        id: 'wb-lab-rest-api-review-q3',
+        type: 'multiple_choice',
+        difficulty: 'medium',
+        question: 'Reading the client code, what gets printed when the task exists?',
+        options: [
+          { id: 'a', text: 'A Python list' },
+          { id: 'b', text: '200' },
+          { id: 'c', text: '404' },
+          { id: 'd', text: 'The full JSON task' },
+        ],
+        answer: 'b',
+        hint: 'r.status_code is a number, and the successful branch returns 200.',
+        explanation: 'The client prints r.status_code, which is 200 for the existing-task branch.',
+        xp: 20,
+      },
+    ],
+    xp: 60,
+    safety: 'Point everything at 127.0.0.1 in the bundled workspace only.',
+  },
+]
+
+export const WEB_LABS_ALL = WEB_LABS
+
+export function webLabById(id) {
+  return WEB_LABS.find((lab) => lab.id === id) || null
+}

@@ -1,0 +1,1 @@
+import{j as t}from"./index-dH9ohIvT.js";function i({title:s,message:e,action:a}){return t.jsxs("div",{className:"empty-state",children:[t.jsx("div",{className:"empty-state-title",children:s}),e&&t.jsx("p",{className:"empty-state-message",children:e}),a]})}export{i as E};

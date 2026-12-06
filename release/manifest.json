@@ -1,0 +1,150 @@
+{
+  "app": "PythonNexus",
+  "version": "1.0.0",
+  "platform": "win32",
+  "generatedAt": "2026-09-28T12:33:05.854Z",
+  "bundle": "release\\PythonNexus",
+  "fileCount": 28,
+  "files": [
+    {
+      "path": "desktop/check_environment.py",
+      "bytes": 3985,
+      "sha256": "e6ae058b7678b8a8c17a0233591228028736c587815b6f7762b855cf43f79914"
+    },
+    {
+      "path": "desktop/launcher.py",
+      "bytes": 6342,
+      "sha256": "9ed895487bd62a94c8d82133143f9eee940a86600d471d0a993a04388d92fd63"
+    },
+    {
+      "path": "desktop/paths.py",
+      "bytes": 3566,
+      "sha256": "24cad094a26cbfe1d07f4d8ba607d936b44700ffc1354c1936cb1d007a99eb83"
+    },
+    {
+      "path": "desktop/portable.flag",
+      "bytes": 25,
+      "sha256": "096ebfb2b80553b6ed25e975b744e423bccb9c7ed63a6f9f6c35a20886c93836"
+    },
+    {
+      "path": "desktop/service_manager.py",
+      "bytes": 7165,
+      "sha256": "6938caa54c2a644cf51e3d2ed5afffb4f42922e509b43612ad64d77d2a4dfab1"
+    },
+    {
+      "path": "desktop/win_utils.py",
+      "bytes": 3888,
+      "sha256": "47a34f4e9cb5380a7192ee170e146be02d9f37c0cc3d6870673ba9f899294dbc"
+    },
+    {
+      "path": "python_service/server.py",
+      "bytes": 19467,
+      "sha256": "6b31546f754e09838aae93724660ccc91824909349758359e5b657bb63ddf64e"
+    },
+    {
+      "path": "README.txt",
+      "bytes": 270,
+      "sha256": "047e4c374455823d747f6b47622c93d2436b08f362045ed2f477a7f7d62ffbdf"
+    },
+    {
+      "path": "web/assets/Achievements-BohJ_YY_.js",
+      "bytes": 883,
+      "sha256": "d5203c07210c7aef14f02e3c7bbb7680cccea8fd5c3767bd8434a57af8e7e64b"
+    },
+    {
+      "path": "web/assets/Cybersecurity-DdPGLXen.js",
+      "bytes": 231385,
+      "sha256": "c841509e0ba54151cb9afcc0cd8f9eb8891581b8c8c76a879968addfed22620f"
+    },
+    {
+      "path": "web/assets/DataAcademy-Bn4lpMXS.js",
+      "bytes": 30771,
+      "sha256": "49b0cd430b29c4a408a20858103dccace460eaf067140f31801a3bc2eaa0f489"
+    },
+    {
+      "path": "web/assets/Debugging-CBHKh8cM.js",
+      "bytes": 18313,
+      "sha256": "8db97ee4beb8b8622d965f6a0d8791b2db9b8645c60812963cc5de7e00083178"
+    },
+    {
+      "path": "web/assets/EmptyState-XM6tZqu6.js",
+      "bytes": 272,
+      "sha256": "1017439d6a27365d91e30c160806e04cf6c474a9d07cb61c1ee3a7445a385e31"
+    },
+    {
+      "path": "web/assets/Environments-CRHi68Hf.js",
+      "bytes": 4483,
+      "sha256": "6791c2bddf6072ca79e2ecb19afe88b3c3eeb65e820ec75e37e8b01f3527069e"
+    },
+    {
+      "path": "web/assets/errorClassifier-BrkELuSd.js",
+      "bytes": 2644,
+      "sha256": "bb83836dd015623f4d8ad1541a5ab4cc7d8fe5e64dd4bbed4e623c840f8221f9"
+    },
+    {
+      "path": "web/assets/ErrorPanel-BEpKuQlZ.js",
+      "bytes": 8706,
+      "sha256": "cdb86a04ca1dad14c7ec40ab567149eab8af497ac62db531e44e009b3092a005"
+    },
+    {
+      "path": "web/assets/index-dH9ohIvT.js",
+      "bytes": 1049706,
+      "sha256": "fdd131a203dc74db04f6fa26872ac07efe8e379106d06e530924bdac0974f892"
+    },
+    {
+      "path": "web/assets/index-DP5O81dN.css",
+      "bytes": 63940,
+      "sha256": "395ee96089ad81ca014d1fcca0c633466956ad42e2931c8661316ed4725f8e6a"
+    },
+    {
+      "path": "web/assets/Learn-DLX3odzG.js",
+      "bytes": 7291,
+      "sha256": "51d3dbebbcd01a5b8b715866fd5fa29184a61be6043efd7fda715820adc3aeb9"
+    },
+    {
+      "path": "web/assets/Notes-CUmCJ_lF.js",
+      "bytes": 2800,
+      "sha256": "19d0d5182c7430d4a943cf10853a946e924abc8040df333345800077dc26984c"
+    },
+    {
+      "path": "web/assets/Portfolio-3jQzqLIX.js",
+      "bytes": 6558,
+      "sha256": "32a2cd02664955396e3d3ae60b08871f3ee3b91ab11118105a42f6fb31a73c87"
+    },
+    {
+      "path": "web/assets/Practice-DphX05wP.js",
+      "bytes": 2334,
+      "sha256": "32577951fecfe170000fa3ddffc6bead3613c7b79373a3d2427774e6ad2116b5"
+    },
+    {
+      "path": "web/assets/Progress-C8zMBRDQ.js",
+      "bytes": 9183,
+      "sha256": "8e8b01e0c4863bea5709d172810415fc0ccb5d524c8e20459d799d691b2de918"
+    },
+    {
+      "path": "web/assets/Projects-BBWdra_q.js",
+      "bytes": 29429,
+      "sha256": "39f5af98b3770f9388c2cdc76cfd3271c2193fe75e075ceee0f144c636775311"
+    },
+    {
+      "path": "web/assets/Settings-CeZTl2li.js",
+      "bytes": 15137,
+      "sha256": "4516a4c37d0db953d3725bec3bbeca5583907216b251dfad19b3dd7f5122b5e4"
+    },
+    {
+      "path": "web/assets/TrackAcademy-C_eHQIWe.js",
+      "bytes": 19955,
+      "sha256": "c0a73b65677e280f9de0cef02d2e977bd59456f496bafd150da245070f218425"
+    },
+    {
+      "path": "web/assets/WebAcademy-DYMz1o8A.js",
+      "bytes": 24891,
+      "sha256": "6e4a528ef509977a95a1420f392565acff556335f89fa3ebcd8198b63c3438c3"
+    },
+    {
+      "path": "web/index.html",
+      "bytes": 521,
+      "sha256": "f549392013d8236eca422e664a101ea4681e3314c41cb4f32c511a8451234077"
+    }
+  ]
+}

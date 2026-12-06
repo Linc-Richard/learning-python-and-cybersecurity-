@@ -1,0 +1,441 @@
+// Hands-on Security Labs — Part B of the Cybersecurity Academy.
+//
+// Every lab runs against bundled synthetic data (practice logs, sample
+// configs, pseudo-code) shown right in the lab. Nothing here ever touches a
+// real system. Each lab ends with analysis questions in the standard
+// exercise format so XP and grading behave like everywhere else in the app.
+
+export const SEC_LABS = [
+  {
+    id: 'sec-lab-log-analysis',
+    title: 'Security Log Analyzer',
+    minutes: 15,
+    difficulty: 'easy',
+    summary: 'Count and classify failed SSH login attempts from a bundled auth log.',
+    objectives: [
+      'Count failed vs accepted logins with grep/wc',
+      'Identify the source addresses behind failed attempts',
+      'Spot automated brute-force behavior',
+    ],
+    scenario:
+      'Someone left an SSH auth.log in the lab. Read it carefully (in the Terminal tab, `grep "Failed password" /var/log/auth.log`), then answer the questions from the evidence.',
+    exhibits: [
+      { title: 'auth.log (bundled practice data)', code: 'Sep 20 08:01:02 lab sshd[1001]: Server listening on 0.0.0.0 port 22.\nSep 20 08:02:11 lab sshd[1002]: Failed password for invalid user root from 203.0.113.5 port 54321 ssh2\nSep 20 08:02:14 lab sshd[1002]: Failed password for invalid user admin from 203.0.113.5 port 54322 ssh2\nSep 20 08:02:17 lab sshd[1002]: Failed password for invalid user oracle from 203.0.113.5 port 54323 ssh2\nSep 20 08:03:01 lab sshd[1003]: Accepted password for analyst from 192.168.1.10 port 51000 ssh2\nSep 20 08:03:02 lab sshd[1003]: session opened for user analyst by (uid=1000)\nSep 20 08:10:33 lab sshd[1004]: Failed password for analyst from 198.51.100.77 port 60901 ssh2\nSep 20 08:10:34 lab sshd[1004]: Failed password for analyst from 198.51.100.77 port 60902 ssh2\nSep 20 08:10:36 lab sshd[1004]: Failed password for analyst from 198.51.100.77 port 60903 ssh2\nSep 20 08:15:00 lab sshd[1005]: Accepted password for analyst from 192.168.1.10 port 51000 ssh2' },
+    ],
+    questions: [
+      {
+        id: 'sec-lab-log-analysis-q1',
+        type: 'multiple_choice',
+        difficulty: 'easy',
+        question: 'How many "Failed password" lines are in the log?',
+        options: [
+          { id: 'a', text: '3' },
+          { id: 'b', text: '6' },
+          { id: 'c', text: '4' },
+          { id: 'd', text: '9' },
+        ],
+        answer: 'b',
+        hint: 'Three invalid-user attempts plus three for analyst.',
+        explanation: 'There are 3 "Failed password for invalid user" lines from 203.0.113.5 and 3 "Failed password for analyst" lines from 198.51.100.77 — 6 in total. grep "Failed password" | wc -l returns 6.',
+        xp: 20,
+      },
+      {
+        id: 'sec-lab-log-analysis-q2',
+        type: 'multiple_choice',
+        difficulty: 'easy',
+        question: 'Which source tried repeatedly to log in with non-existent (invalid) usernames?',
+        options: [
+          { id: 'a', text: '192.168.1.10' },
+          { id: 'b', text: '198.51.100.77' },
+          { id: 'c', text: '203.0.113.5' },
+          { id: 'd', text: '127.0.0.1' },
+        ],
+        answer: 'c',
+        hint: 'Look at the lines that say "for invalid user".',
+        explanation: 'All three "invalid user" attempts (root, admin, oracle) come from 203.0.113.5 — a strong brute-force pattern.',
+        xp: 20,
+      },
+      {
+        id: 'sec-lab-log-analysis-q3',
+        type: 'multiple_choice',
+        difficulty: 'medium',
+        question: 'Which existing account was targeted with repeated failures from a second source?',
+        options: [
+          { id: 'a', text: 'admin' },
+          { id: 'b', text: 'analyst' },
+          { id: 'c', text: 'root' },
+          { id: 'd', text: 'oracle' },
+        ],
+        answer: 'b',
+        hint: 'Three consecutive failures for the same real user, from one address.',
+        explanation: '198.51.100.77 failed to log in as analyst three times in three seconds — then a legitimate analyst login succeeded later from 192.168.1.10.',
+        xp: 20,
+      },
+    ],
+    xp: 60,
+    safety:
+      'Practice only on bundled synthetic data. Never run login/log analysis against a system you do not own.',
+  },
+  {
+    id: 'sec-lab-http-log',
+    title: 'HTTP Log Review',
+    minutes: 15,
+    difficulty: 'medium',
+    summary: 'Classify server-log events and spot an injection probe.',
+    objectives: [
+      'Count status codes with grep pipelines',
+      'Recognize brute-force login patterns',
+      'Identify an injection-style request',
+    ],
+    scenario:
+      'A web app left its access log in the lab. Use `grep` on /var/log/server.log to verify each answer from the evidence.',
+    exhibits: [
+      { title: 'server.log (bundled practice data)', code: '2026-09-20 08:01:01 INFO 127.0.0.1 GET / 200\n2026-09-20 08:01:12 INFO 127.0.0.1 GET /login 200\n2026-09-20 08:01:15 WARN 127.0.0.1 GET /admin 403\n2026-09-20 08:01:20 INFO 127.0.0.1 POST /login 200\n2026-09-20 08:02:00 ERROR 127.0.0.1 POST /api/items 500\n2026-09-20 08:02:10 INFO 203.0.113.5 GET /login 200\n2026-09-20 08:02:11 INFO 203.0.113.5 POST /login 401\n2026-09-20 08:02:12 INFO 203.0.113.5 POST /login 401\n2026-09-20 08:02:13 INFO 203.0.113.5 POST /login 401\n2026-09-20 08:02:20 INFO 198.51.100.77 GET /search?q=%27+OR+1%3D1 200\n2026-09-20 08:03:00 INFO 127.0.0.1 GET /health 200\n2026-09-20 08:04:01 ERROR 198.51.100.77 POST /transfer 500\n2026-09-20 08:04:02 ERROR 198.51.100.77 POST /transfer 500\n2026-09-20 08:04:11 INFO 127.0.0.1 GET /dashboard 200' },
+    ],
+    questions: [
+      {
+        id: 'sec-lab-http-log-q1',
+        type: 'multiple_choice',
+        difficulty: 'easy',
+        question: 'How many requests ended with a 500 Internal Server Error?',
+        options: [
+          { id: 'a', text: '1' },
+          { id: 'b', text: '2' },
+          { id: 'c', text: '3' },
+          { id: 'd', text: '5' },
+        ],
+        answer: 'c',
+        hint: 'grep " 500 " /var/log/server.log',
+        explanation: 'Three lines contain 500: POST /api/items and two POST /transfer bursts from 198.51.100.77.',
+        xp: 20,
+      },
+      {
+        id: 'sec-lab-http-log-q2',
+        type: 'multiple_choice',
+        difficulty: 'easy',
+        question: 'How many requests came back 401 (unauthorized) from the /login endpoint?',
+        options: [
+          { id: 'a', text: '2' },
+          { id: 'b', text: '3' },
+          { id: 'c', text: '4' },
+          { id: 'd', text: '1' },
+        ],
+        answer: 'b',
+        hint: '401s cluster in a tight window from one address.',
+        explanation: 'Three POST /login 401 responses at 08:02:11–08:02:13 from 203.0.113.5 — failed authentication attempts.',
+        xp: 20,
+      },
+      {
+        id: 'sec-lab-http-log-q3',
+        type: 'multiple_choice',
+        difficulty: 'medium',
+        question: 'Which request looks like a SQL injection probe?',
+        options: [
+          { id: 'a', text: 'GET /admin from 127.0.0.1' },
+          { id: 'b', text: 'POST /transfer from 198.51.100.77' },
+          { id: 'c', text: 'GET /search?q=%27+OR+1%3D1 from 198.51.100.77' },
+          { id: 'd', text: 'POST /login from 127.0.0.1' },
+        ],
+        answer: 'c',
+        hint: '%27 is the URL-encoded single quote, and 1=1 is the classic injection tautology.',
+        explanation: 'The query q=\' OR 1=1 URL-decodes to a SQL-style injection check — a probe, not legitimate search traffic.',
+        xp: 25,
+      },
+    ],
+    xp: 65,
+    safety:
+      'This is synthetic log data. Analyzing a real production log is sensitive: always follow your organization\u2019s log-handling policy.',
+  },
+  {
+    id: 'sec-lab-insecure-config',
+    title: 'Insecure Configuration Audit',
+    minutes: 12,
+    difficulty: 'easy',
+    summary: 'Flag the risky settings in a stored lab configuration.',
+    objectives: [
+      'Recognize secrets stored in plaintext',
+      'Spot debug settings that must never ship to production',
+      'Judge configuration with the least-privilege mindset',
+    ],
+    scenario:
+      'A config file was left in the lab (also readable via `cat /opt/lab/config.ini` in the Terminal tab). It contains several deliberately bad settings — identify them, then answer.',
+    exhibits: [
+      { title: 'config.ini (synthetic, deliberately insecure)', code: '# practice lab config (deliberately insecure for training)\nserver.port = 80\nserver.banner = off\nauth.session.timeout = 36000\nauth.max_login_attempts = 1000\ndatabase.password = plaintext-password-123\ndebug.enabled = true' },
+    ],
+    questions: [
+      {
+        id: 'sec-lab-insecure-config-q1',
+        type: 'multiple_choice',
+        difficulty: 'easy',
+        question: 'Which line is the most serious configuration problem here?',
+        options: [
+          { id: 'a', text: 'server.port = 80' },
+          { id: 'b', text: 'auth.session.timeout = 36000' },
+          { id: 'c', text: 'database.password = plaintext-password-123' },
+          { id: 'd', text: 'server.banner = off' },
+        ],
+        answer: 'c',
+        hint: 'A secret stored in readable plaintext is the worst class of these issues.',
+        explanation: 'A database password in the config file is a plaintext secret. It should live in an environment variable or a secrets store.',
+        xp: 20,
+      },
+      {
+        id: 'sec-lab-insecure-config-q2',
+        type: 'multiple_choice',
+        difficulty: 'medium',
+        question: 'Which setting is unsafe to leave enabled in production because it leaks extra information?',
+        options: [
+          { id: 'a', text: 'debug.enabled = true' },
+          { id: 'b', text: 'server.port = 80' },
+          { id: 'c', text: 'auth.max_login_attempts = 1000' },
+          { id: 'd', text: 'server.banner = off' },
+        ],
+        answer: 'a',
+        hint: 'Debug modes often print stack traces and internals to anyone.',
+        explanation: 'Debug mode can expose stack traces, paths and internal state. It belongs in local development only, never production.',
+        xp: 20,
+      },
+      {
+        id: 'sec-lab-insecure-config-q3',
+        type: 'multiple_choice',
+        difficulty: 'medium',
+        question: 'The max_login_attempts value of 1000 is a problem because…',
+        options: [
+          { id: 'a', text: 'it is too low and blocks legitimate users' },
+          { id: 'b', text: 'it practically enables unlimited guessing — a brute-force enabler' },
+          { id: 'c', text: 'port numbers must be under 100' },
+          { id: 'd', text: 'it conflicts with the session timeout' },
+        ],
+        answer: 'b',
+        hint: 'Rate limits exist to stop password guessing.',
+        explanation: 'A thousand allowed attempts per lockout gives attackers a huge guessing budget. Lockout and rate limiting should be tight.',
+        xp: 20,
+      },
+    ],
+    xp: 60,
+    safety: 'Configuration review on synthetic files only; never ship credentials in configs you handle.',
+  },
+  {
+    id: 'sec-lab-broken-auth',
+    title: 'Broken Authentication Review',
+    minutes: 15,
+    difficulty: 'medium',
+    summary: 'Find the flaws in a small (synthetic) login handler and choose the safe fix.',
+    objectives: [
+      'Spot string-built SQL in authentication code',
+      'Recognize missing hashing on stored passwords',
+      'Choose the defensive rewrite',
+    ],
+    scenario:
+      'Below is a deliberately vulnerable mini login handler written for training. Read it like a code reviewer and answer what is wrong and how to fix it.',
+    exhibits: [
+      {
+        title: 'vulnerable login handler (synthetic)',
+        code: 'def login(username, password):\n    # UNSAFE: builds SQL with an f-string\n    sql = f"SELECT * FROM users WHERE name=\'{username}\' AND pass=\'{password}\'"\n    cur.execute(sql)\n    return cur.fetchone() is not None',
+      },
+    ],
+    questions: [
+      {
+        id: 'sec-lab-broken-auth-q1',
+        type: 'multiple_choice',
+        difficulty: 'easy',
+        question: 'What is the primary flaw in this code?',
+        options: [
+          { id: 'a', text: 'The function name is too short' },
+          { id: 'b', text: 'It lets user input change the SQL query (SQL injection)' },
+          { id: 'c', text: 'It uses SELECT instead of UPDATE' },
+          { id: 'd', text: 'It returns a boolean too early' },
+        ],
+        answer: 'b',
+        hint: 'The f-string inserts username and password directly into the query text.',
+        explanation: 'By pasting input into the SQL string, crafted values can change the query — the classic SQL injection hole.',
+        xp: 20,
+      },
+      {
+        id: 'sec-lab-broken-auth-q2',
+        type: 'multiple_choice',
+        difficulty: 'medium',
+        question: 'The passwords are also checked against stored plaintext. What is the correct storage practice?',
+        options: [
+          { id: 'a', text: 'Store them reversed for obfuscation' },
+          { id: 'b', text: 'Store only salted, slow password hashes' },
+          { id: 'c', text: 'Store them encrypted with a fixed key' },
+          { id: 'd', text: 'Store them in a separate table called secret' },
+        ],
+        answer: 'b',
+        hint: 'Hashing is one-way and slow hash functions resist offline guessing.',
+        explanation: 'Passwords should be verified against salted, intentionally slow hashes (modern KDFs), never compared after reversible storage.',
+        xp: 25,
+      },
+      {
+        id: 'sec-lab-broken-auth-q3',
+        type: 'multiple_choice',
+        difficulty: 'medium',
+        question: 'Which rewrite removes the injection risk?',
+        options: [
+          { id: 'a', text: 'cur.execute(sql.replace(" ", ""))' },
+          { id: 'b', text: 'cur.execute(f"SELECT * FROM users WHERE name = {username}")' },
+          { id: 'c', text: 'cur.execute("SELECT * FROM users WHERE name=? AND pass_hash=?", (username, hashed))' },
+          { id: 'd', text: 'cur.execute(sql) with sql plain' },
+        ],
+        answer: 'c',
+        hint: 'Values should travel as parameters, not text.',
+        explanation: 'Parameterized queries pass values as data, so a crafted username cannot alter the query. Never paste input into the SQL string.',
+        xp: 25,
+      },
+    ],
+    xp: 70,
+    safety: 'Defensive code review on synthetic training code. Do not test injection techniques on real systems.',
+  },
+  {
+    id: 'sec-lab-hash-integrity',
+    title: 'Hash Verification',
+    minutes: 12,
+    difficulty: 'easy',
+    summary: 'Understand how cryptographic hashes prove a file is unchanged.',
+    objectives: [
+      'Explain why one-way hashes detect modification',
+      'Compare a computed hash to a published one',
+      'State what a mismatch means',
+    ],
+    scenario:
+      'A tool published the SHA-256 checksum of its release file. On your machine you compute the hash of the downloaded copy — and it does not match. Work through what that means.',
+    exhibits: [
+      {
+        title: 'verification card',
+        code: 'tool release.tar.gz\n\npublished SHA-256:  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\nyour download SHA-256: 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824',
+      },
+    ],
+    questions: [
+      {
+        id: 'sec-lab-hash-integrity-q1',
+        type: 'multiple_choice',
+        difficulty: 'easy',
+        question: 'The two hashes differ. What is the correct conclusion?',
+        options: [
+          { id: 'a', text: 'The download matches — everything is fine' },
+          { id: 'b', text: 'The file is corrupt or has been modified — do not trust it as-is' },
+          { id: 'c', text: 'Hashes are always different on different machines' },
+          { id: 'd', text: 'The hash algorithm must be broken' },
+        ],
+        answer: 'b',
+        hint: 'Same file, same algorithm, same input → identical hash. Anything else means the bytes differ.',
+        explanation: 'A hash mismatch means the downloaded bytes differ from what was published. Re-download from a trusted source before trusting the file.',
+        xp: 20,
+      },
+      {
+        id: 'sec-lab-hash-integrity-q2',
+        type: 'multiple_choice',
+        difficulty: 'medium',
+        question: 'Why do we publish file hashes at all, given a file can change legitimately?',
+        options: [
+          { id: 'a', text: 'To make downloads slower but safer' },
+          { id: 'b', text: 'To detect accidental corruption or unauthorized modification after release' },
+          { id: 'c', text: 'To replace version numbers' },
+          { id: 'd', text: 'To compress the release file' },
+        ],
+        answer: 'b',
+        hint: 'A checksum is an integrity marker for identical bytes.',
+        explanation: 'Checksums let users verify that what they received is byte-for-byte what was published — catching corruption and tampering.',
+        xp: 20,
+      },
+      {
+        id: 'sec-lab-hash-integrity-q3',
+        type: 'multiple_choice',
+        difficulty: 'medium',
+        question: 'Which modern choice is acceptable for verifying release files today?',
+        options: [
+          { id: 'a', text: 'MD5 alone' },
+          { id: 'b', text: 'SHA-1 alone' },
+          { id: 'c', text: 'SHA-256 (or stronger) from the official site' },
+          { id: 'd', text: 'The file size measured in kilobytes' },
+        ],
+        answer: 'c',
+        hint: 'Weak legacy hashes are broken or weakened; a checksum from the vendor beats the same checksum echoed by an attacker.',
+        explanation: 'Use a strong hash (SHA-256+) and obtain the expected value from the official, trusted source.',
+        xp: 20,
+      },
+    ],
+    xp: 60,
+    safety: 'Use hashes to verify files you legitimately download; this technique detects tampering, it does not prevent it.',
+  },
+  {
+    id: 'sec-lab-incident',
+    title: 'Incident Investigation Walkthrough',
+    minutes: 20,
+    difficulty: 'medium',
+    summary: 'Weave two logs into one timeline and choose the correct incident response steps.',
+    objectives: [
+      'Correlate events across logs',
+      'Identify the earliest attacker signal',
+      'Pick safe, evidence-preserving response steps',
+    ],
+    scenario:
+      'Combine the evidence from the SSH auth log and the web server log (both readable in the Terminal tab) into a single timeline, then answer the response questions.',
+    exhibits: [
+      {
+        title: 'timeline (synthetic)',
+        code: '08:01  sshd starts listening on 0.0.0.0:22\n08:02  203.0.113.5 fails 3x with invalid users (root, admin, oracle)\n08:02  203.0.113.5 hits POST /login three times (401, 401, 401)\n08:04  198.51.100.77 probes /search?q=%27+OR+1%3D1\n08:04  198.51.100.77 POST /transfer (500, 500)\n08:10  198.51.100.77 fails 3x as analyst via SSH\n08:15  analyst logs in successfully from 192.168.1.10',
+      },
+    ],
+    questions: [
+      {
+        id: 'sec-lab-incident-q1',
+        type: 'multiple_choice',
+        difficulty: 'easy',
+        question: 'What is the earliest signal that something was probing the system?',
+        options: [
+          { id: 'a', text: 'The 08:15 legitimate analyst login' },
+          { id: 'b', text: 'The 08:02 repeated failed logins and 401s from 203.0.113.5' },
+          { id: 'c', text: 'GET /health returning 200' },
+          { id: 'd', text: 'The sshd start message' },
+        ],
+        answer: 'b',
+        hint: 'Look at what happened first that was not normal.',
+        explanation: 'At 08:02 one address fired three invalid-user SSH attempts and three failed web logins in seconds — the earliest attacker signal.',
+        xp: 20,
+      },
+      {
+        id: 'sec-lab-incident-q2',
+        type: 'multiple_choice',
+        difficulty: 'medium',
+        question: 'Which address performed the injection-style probe AND the failed /transfer calls?',
+        options: [
+          { id: 'a', text: '203.0.113.5' },
+          { id: 'b', text: '127.0.0.1' },
+          { id: 'c', text: '198.51.100.77' },
+          { id: 'd', text: '192.168.1.10' },
+        ],
+        answer: 'c',
+        hint: 'Correlate the server.log entries against your answers from the HTTP lab.',
+        explanation: '198.51.100.77 requested the /search?%27+OR+1%3D1 probe and then triggered two POST /transfer 500s.',
+        xp: 25,
+      },
+      {
+        id: 'sec-lab-incident-q3',
+        type: 'multiple_choice',
+        difficulty: 'hard',
+        question: 'Before any cleanup, what is the correct first containment step?',
+        options: [
+          { id: 'a', text: 'Delete the logs so no one sees the mess' },
+          { id: 'b', text: 'Reboot the server to clear memory and logs' },
+          { id: 'c', text: 'Isolate the affected system and preserve original logs and evidence' },
+          { id: 'd', text: 'Immediately restore from last night\u2019s backup' },
+        ],
+        answer: 'c',
+        hint: 'Containment must not destroy evidence — investigating comes before remediation.',
+        explanation: 'Isolating the host and preserving the original logs keeps evidence intact, then you can investigate and remediate methodically.',
+        xp: 30,
+      },
+    ],
+    xp: 75,
+    safety:
+      'This walkthrough is fictional training. Real incident response must follow your organization\u2019s policy, lawyers and leadership guidance first.',
+  },
+]
+
+export const SEC_LABS_ALL = SEC_LABS
+
+export function secLabById(id) {
+  return SEC_LABS.find((l) => l.id === id) || null
+}

@@ -1,0 +1,23 @@
+{
+  "name": "python-nexus",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node scripts/smoke.mjs",
+    "test:workspace": "node scripts/workspace_check.mjs",
+    "test:e2e": "node scripts/workspace_e2e.mjs",
+    "test:release": "python tests/release_test.py"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.4.1",
+    "vite": "^6.3.5"
+  }
+}

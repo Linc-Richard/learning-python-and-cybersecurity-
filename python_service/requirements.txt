@@ -1,0 +1,9 @@
+# PythonNexus local execution service
+#
+# This service intentionally has ZERO third-party dependencies.
+# It uses only Python 3's standard library, so `requirements.txt` has
+# nothing to install. Start the server with:
+#
+#     python server.py
+#
+# On Windows you can double-click `start_python_service.bat` instead.
